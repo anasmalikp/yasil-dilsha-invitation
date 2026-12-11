@@ -284,7 +284,10 @@
   }
 
   if (musicBtn) {
-    musicBtn.addEventListener("click", toggleMusic);
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
   }
 
   window.WeddingAudio = {
@@ -292,4 +295,30 @@
     stop: stopMusic,
     toggle: toggleMusic,
   };
+
+  // Attempt to start music by default on load; if browser autoplay policy
+  // blocks unmuted playback before interaction, unlock on the first tap/click.
+  let userInteracted = false;
+  function unlockOnFirstGesture(e) {
+    if (userInteracted) return;
+    if (musicBtn && musicBtn.contains(e.target)) {
+      userInteracted = true;
+      return;
+    }
+    userInteracted = true;
+    if (isPlaying && !usingFallback && ytPlayer && ytReady) {
+      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (state !== YT.PlayerState.PLAYING) {
+        playYouTubeWithFade();
+      }
+    } else if (isPlaying && usingFallback && audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  }
+
+  ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, unlockOnFirstGesture, { once: true, passive: true });
+  });
+
+  startMusic();
 })();

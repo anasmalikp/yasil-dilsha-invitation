@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const weddingCard3d = document.getElementById("wedding-card-3d");
 
   // =========================================================================
-  // 1. LIGHTWEIGHT HERO ENTRANCE
+  // 1. LIGHTWEIGHT HERO ENTRANCE & SMOOTH AUTO-SCROLL
   // =========================================================================
   gsap.from(".hero-arch", {
     y: 24,
@@ -16,6 +16,60 @@ document.addEventListener("DOMContentLoaded", () => {
     ease: "power2.out",
     clearProps: "transform",
   });
+
+  let autoScrollRaf = null;
+  let autoScrollTimeout = null;
+  let autoScrollActive = false;
+
+  function stopAutoScroll() {
+    autoScrollActive = false;
+    if (autoScrollTimeout) {
+      clearTimeout(autoScrollTimeout);
+      autoScrollTimeout = null;
+    }
+    if (autoScrollRaf) {
+      cancelAnimationFrame(autoScrollRaf);
+      autoScrollRaf = null;
+    }
+  }
+
+  function startAutoScroll() {
+    autoScrollTimeout = setTimeout(() => {
+      autoScrollActive = true;
+      let lastTime = performance.now();
+      let currentY = window.scrollY;
+      const speedPxPerSec = 110;
+
+      function step(now) {
+        if (!autoScrollActive) return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (currentY >= maxScroll - 2) {
+          stopAutoScroll();
+          return;
+        }
+
+        currentY = Math.min(maxScroll, currentY + speedPxPerSec * dt);
+        window.scrollTo({ top: currentY, behavior: "instant" });
+        autoScrollRaf = requestAnimationFrame(step);
+      }
+
+      autoScrollRaf = requestAnimationFrame(step);
+    }, 1500);
+  }
+
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach((evt) => {
+    window.addEventListener(evt, stopAutoScroll, { passive: true });
+  });
+
+  const topNav = document.getElementById("top-nav");
+  if (topNav) {
+    topNav.addEventListener("click", stopAutoScroll);
+  }
+
+  startAutoScroll();
 
   // =========================================================================
   // 2. SCROLLTRIGGER ANIMATIONS (once: true + clearProps for mobile 60fps)
