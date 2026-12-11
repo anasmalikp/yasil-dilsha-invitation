@@ -1,21 +1,22 @@
 /**
  * Background Music Controller — "Satranga" (YouTube: YCwP7X42wfw)
  * Starts playback at the 47th second with a smooth volume fade-in.
- * Includes a gentle Web Audio fallback if YouTube is offline or embed-blocked.
+ * Syncs UI with actual playback state so mobile browsers unlock cleanly
+ * on the first tap without needing an off-then-on toggle.
  */
 (function () {
   const VIDEO_ID = "YCwP7X42wfw";
   const START_SECONDS = 47;
   const TARGET_VOLUME = 65; // 0 - 100
   const FADE_IN_MS = 3500;
-  const FADE_OUT_MS = 600;
+  const FADE_OUT_MS = 500;
 
   const musicBtn = document.getElementById("music-toggle");
   const musicLabel = musicBtn?.querySelector(".music-label");
 
   let ytPlayer = null;
   let ytReady = false;
-  let pendingPlay = false;
+  let wantAutoPlay = true; // Try to play by default / on first gesture
   let isPlaying = false;
   let fadeTimer = null;
   let usingFallback = false;
@@ -25,6 +26,12 @@
   let masterGain = null;
   let schedulerId = null;
   let stepIndex = 0;
+
+  function updateUI() {
+    if (!musicBtn || !musicLabel) return;
+    musicBtn.classList.toggle("playing", isPlaying);
+    musicLabel.textContent = isPlaying ? "Sound On" : "Tap for Sound";
+  }
 
   // =========================================================================
   // 1. YOUTUBE IFRAME PLAYER SETUP
@@ -48,31 +55,34 @@
         onReady: () => {
           ytReady = true;
           ytPlayer.setVolume(0);
-          if (pendingPlay) {
-            pendingPlay = false;
+          if (wantAutoPlay) {
             playYouTubeWithFade();
           }
         },
         onStateChange: (event) => {
-          // Loop back to 35th second when song finishes
-          if (event.data === YT.PlayerState.ENDED && isPlaying) {
+          if (event.data === YT.PlayerState.PLAYING) {
+            isPlaying = true;
+            wantAutoPlay = false;
+            removeGestureUnlock();
+            updateUI();
+          } else if (event.data === YT.PlayerState.PAUSED) {
+            isPlaying = false;
+            updateUI();
+          } else if (event.data === YT.PlayerState.ENDED && isPlaying) {
             ytPlayer.seekTo(START_SECONDS, true);
             playYouTubeWithFade();
           }
         },
         onError: () => {
-          // If YouTube embed is blocked or offline, fall back gracefully
-          if (isPlaying && !usingFallback) {
+          usingFallback = true;
+          if (wantAutoPlay || isPlaying) {
             startFallback();
-          } else {
-            usingFallback = true;
           }
         },
       },
     });
   };
 
-  // Load YouTube IFrame API script dynamically
   const tag = document.createElement("script");
   tag.src = "https://www.youtube.com/iframe_api";
   document.head.appendChild(tag);
@@ -88,8 +98,8 @@
     clearFade();
     if (!ytPlayer || !ytReady) return;
 
-    const steps = 35;
-    const stepTime = Math.max(20, Math.floor(durationMs / steps));
+    const steps = 30;
+    const stepTime = Math.max(25, Math.floor(durationMs / steps));
     let currentStep = 0;
 
     ytPlayer.setVolume(fromVol);
@@ -97,7 +107,6 @@
     fadeTimer = setInterval(() => {
       currentStep++;
       const progress = currentStep / steps;
-      // Smooth ease-in-out curve
       const eased = progress < 0.5
         ? 2 * progress * progress
         : 1 - Math.pow(-2 * progress + 2, 2) / 2;
@@ -116,11 +125,10 @@
 
   function playYouTubeWithFade() {
     if (!ytPlayer || !ytReady) {
-      pendingPlay = true;
+      wantAutoPlay = true;
       return;
     }
     ytPlayer.setVolume(0);
-    // Start from 35th second on first play or if before 35s
     const currentTime = typeof ytPlayer.getCurrentTime === "function"
       ? ytPlayer.getCurrentTime()
       : 0;
@@ -214,7 +222,22 @@
   function startFallback() {
     usingFallback = true;
     initFallbackAudio();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().then(() => {
+        if (audioCtx.state === "running") {
+          isPlaying = true;
+          wantAutoPlay = false;
+          removeGestureUnlock();
+          updateUI();
+        }
+      });
+    } else {
+      isPlaying = true;
+      wantAutoPlay = false;
+      removeGestureUnlock();
+      updateUI();
+    }
+
     const now = audioCtx.currentTime;
     masterGain.gain.cancelScheduledValues(now);
     masterGain.gain.setValueAtTime(0.0001, now);
@@ -226,28 +249,21 @@
   function stopFallback() {
     clearInterval(schedulerId);
     schedulerId = null;
+    isPlaying = false;
+    updateUI();
     if (audioCtx && masterGain) {
       const now = audioCtx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
     }
   }
 
   // =========================================================================
-  // 3. PUBLIC CONTROLS
+  // 3. PUBLIC CONTROLS & MOBILE AUTOPLAY UNLOCK
   // =========================================================================
-  function updateUI() {
-    if (!musicBtn || !musicLabel) return;
-    musicBtn.classList.toggle("playing", isPlaying);
-    musicLabel.textContent = isPlaying ? "Sound On" : "Sound Off";
-  }
-
   function startMusic() {
-    if (isPlaying) return;
-    isPlaying = true;
-    updateUI();
-
+    wantAutoPlay = true;
     if (usingFallback) {
       startFallback();
     } else {
@@ -256,11 +272,8 @@
   }
 
   function stopMusic() {
-    if (!isPlaying) return;
-    isPlaying = false;
-    pendingPlay = false;
-    updateUI();
-
+    wantAutoPlay = false;
+    removeGestureUnlock();
     if (usingFallback) {
       stopFallback();
     } else if (ytPlayer && ytReady) {
@@ -268,11 +281,13 @@
         ? ytPlayer.getVolume()
         : TARGET_VOLUME;
       fadeVolume(currentVol, 0, FADE_OUT_MS, () => {
-        if (!isPlaying && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+        if (!wantAutoPlay && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
           ytPlayer.pauseVideo();
         }
       });
     }
+    isPlaying = false;
+    updateUI();
   }
 
   function toggleMusic() {
@@ -282,6 +297,26 @@
       startMusic();
     }
   }
+
+  function handleUnlockGesture(e) {
+    if (!wantAutoPlay || isPlaying) return;
+    if (musicBtn && musicBtn.contains(e.target)) return;
+    if (usingFallback) {
+      startFallback();
+    } else if (ytReady) {
+      playYouTubeWithFade();
+    }
+  }
+
+  function removeGestureUnlock() {
+    ["click", "touchend", "keydown"].forEach((evt) => {
+      window.removeEventListener(evt, handleUnlockGesture);
+    });
+  }
+
+  ["click", "touchend", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, handleUnlockGesture, { passive: true });
+  });
 
   if (musicBtn) {
     musicBtn.addEventListener("click", (e) => {
@@ -296,29 +331,5 @@
     toggle: toggleMusic,
   };
 
-  // Attempt to start music by default on load; if browser autoplay policy
-  // blocks unmuted playback before interaction, unlock on the first tap/click.
-  let userInteracted = false;
-  function unlockOnFirstGesture(e) {
-    if (userInteracted) return;
-    if (musicBtn && musicBtn.contains(e.target)) {
-      userInteracted = true;
-      return;
-    }
-    userInteracted = true;
-    if (isPlaying && !usingFallback && ytPlayer && ytReady) {
-      const state = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-      if (state !== YT.PlayerState.PLAYING) {
-        playYouTubeWithFade();
-      }
-    } else if (isPlaying && usingFallback && audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-  }
-
-  ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
-    window.addEventListener(evt, unlockOnFirstGesture, { once: true, passive: true });
-  });
-
-  startMusic();
+  updateUI();
 })();
