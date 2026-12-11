@@ -16,7 +16,7 @@
 
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body class="locked">
 
   <!-- Subtle Geometric Lattice & Modern Ambient Glows -->
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -27,7 +27,7 @@
   </div>
 
   <!-- Minimal Floating Navigation -->
-  <nav id="top-nav" class="top-nav visible" aria-label="Primary Navigation">
+  <nav id="top-nav" class="top-nav" aria-label="Primary Navigation">
     <a href="#hero" class="nav-brand">Y <span>&amp;</span> D</a>
     <div class="nav-links">
       <a href="#blessing">Blessing</a>
@@ -49,6 +49,31 @@
     </span>
     <span class="music-label">Sound Off</span>
   </button>
+
+  <!-- =========================================================
+       LIGHTWEIGHT WELCOME & LOADING SCREEN
+       ========================================================= -->
+  <div id="welcome-gate" class="welcome-gate" role="dialog" aria-modal="true" aria-label="Wedding Invitation Welcome">
+    <div class="welcome-card">
+      <svg class="welcome-ornament" viewBox="0 0 160 36" fill="none" aria-hidden="true">
+        <path d="M12 30 Q80 4 148 30" stroke="currentColor" stroke-width="1" opacity="0.5" />
+        <path d="M74 16 L80 10 L86 16 L80 22 Z" stroke="currentColor" stroke-width="1" fill="currentColor" fill-opacity="0.15" />
+      </svg>
+
+      <p class="welcome-bismillah" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+      <p class="welcome-eyebrow">Nikah Invitation</p>
+      <h2 class="welcome-names">Yasil <span>&amp;</span> Dilsha</h2>
+      <p class="welcome-meta">21 December 2026 &bull; 10:00 AM &bull; CM Auditorium</p>
+
+      <div id="welcome-loader" class="welcome-loader" aria-hidden="true">
+        <span class="loader-track"><span class="loader-fill"></span></span>
+      </div>
+
+      <button id="open-invite-btn" class="btn-primary welcome-btn" type="button">
+        Open Invitation
+      </button>
+    </div>
+  </div>
 
   <!-- =========================================================
        MAIN INVITATION CONTENT

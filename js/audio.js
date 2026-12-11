@@ -16,7 +16,7 @@
 
   let ytPlayer = null;
   let ytReady = false;
-  let wantAutoPlay = true; // Try to play by default / on first gesture
+  let wantAutoPlay = false; // Starts on Open Invitation tap
   let isPlaying = false;
   let fadeTimer = null;
   let usingFallback = false;

@@ -5,18 +5,14 @@ document.addEventListener("DOMContentLoaded", () => {
   gsap.registerPlugin(ScrollTrigger);
 
   const weddingCard3d = document.getElementById("wedding-card-3d");
+  const welcomeGate = document.getElementById("welcome-gate");
+  const welcomeLoader = document.getElementById("welcome-loader");
+  const openInviteBtn = document.getElementById("open-invite-btn");
+  const topNav = document.getElementById("top-nav");
 
   // =========================================================================
-  // 1. LIGHTWEIGHT HERO ENTRANCE & SMOOTH AUTO-SCROLL
+  // 1. LIGHTWEIGHT WELCOME LOADER -> OPEN INVITATION -> AUTO-SCROLL
   // =========================================================================
-  gsap.from(".hero-arch", {
-    y: 24,
-    opacity: 0,
-    duration: 0.75,
-    ease: "power2.out",
-    clearProps: "transform",
-  });
-
   let autoScrollRaf = null;
   let autoScrollTimeout = null;
   let autoScrollActive = false;
@@ -57,19 +53,43 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       autoScrollRaf = requestAnimationFrame(step);
-    }, 1500);
+    }, 1100);
   }
 
   ["wheel", "touchstart", "keydown", "mousedown"].forEach((evt) => {
     window.addEventListener(evt, stopAutoScroll, { passive: true });
   });
 
-  const topNav = document.getElementById("top-nav");
   if (topNav) {
     topNav.addEventListener("click", stopAutoScroll);
   }
 
-  startAutoScroll();
+  // Show brief graceful loading bar, then reveal "Open Invitation" button
+  const showOpenButton = () => {
+    if (welcomeLoader) welcomeLoader.classList.add("is-done");
+    if (openInviteBtn) openInviteBtn.classList.add("is-ready");
+  };
+
+  setTimeout(showOpenButton, 950);
+
+  if (openInviteBtn && welcomeGate) {
+    openInviteBtn.addEventListener("click", () => {
+      // Trigger audio synchronously inside the user tap gesture
+      if (window.WeddingAudio) {
+        window.WeddingAudio.start();
+      }
+
+      openInviteBtn.disabled = true;
+      welcomeGate.classList.add("is-closing");
+      document.body.classList.remove("locked");
+      if (topNav) topNav.classList.add("visible");
+
+      setTimeout(() => {
+        welcomeGate.style.display = "none";
+        startAutoScroll();
+      }, 550);
+    });
+  }
 
   // =========================================================================
   // 2. SCROLLTRIGGER ANIMATIONS (once: true + clearProps for mobile 60fps)
