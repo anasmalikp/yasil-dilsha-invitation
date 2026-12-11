@@ -16,7 +16,7 @@
 
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="locked">
+<body>
 
   <!-- Subtle Geometric Lattice & Modern Ambient Glows -->
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -26,8 +26,8 @@
     <span class="orb orb-3"></span>
   </div>
 
-  <!-- Minimal Floating Glassmorphic Navigation -->
-  <nav id="top-nav" class="top-nav" aria-label="Primary Navigation">
+  <!-- Minimal Floating Navigation -->
+  <nav id="top-nav" class="top-nav visible" aria-label="Primary Navigation">
     <a href="#hero" class="nav-brand">Y <span>&amp;</span> D</a>
     <div class="nav-links">
       <a href="#blessing">Blessing</a>
@@ -51,47 +51,7 @@
   </button>
 
   <!-- =========================================================
-       1. INTERACTIVE WEDDING CARD ENVELOPE / GATE
-       ========================================================= -->
-  <div id="card-gate" class="card-gate" role="dialog" aria-modal="true" aria-label="Wedding Invitation Card">
-    <div class="gate-backdrop"></div>
-
-    <div class="envelope-stage">
-      <div class="envelope-wrapper">
-        <div class="envelope-back"></div>
-
-        <!-- Rising Inner Invitation Card -->
-        <div class="envelope-letter">
-          <div class="letter-border">
-            <p class="arabic-bismillah-sm" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-            <p class="letter-eyebrow">Nikah Invitation</p>
-            <h2 class="letter-names">Yasil <span>&amp;</span> Dilsha</h2>
-            <p class="letter-date">21 December 2026 &bull; 10:00 AM</p>
-          </div>
-        </div>
-
-        <div class="envelope-pocket">
-          <div class="pocket-arch"></div>
-        </div>
-
-        <div class="envelope-flap">
-          <div class="flap-inner"></div>
-        </div>
-
-        <!-- Gold Wax Seal Button -->
-        <button id="open-invite-btn" class="wax-seal-btn" aria-label="Open Wedding Invitation">
-          <span class="seal-ring"></span>
-          <span class="seal-arabic" dir="rtl" lang="ar">مبارك</span>
-          <span class="seal-text">Open Card</span>
-        </button>
-      </div>
-
-      <p class="gate-hint">Tap the seal to open your invitation</p>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       2. MAIN INVITATION CONTENT
+       MAIN INVITATION CONTENT
        ========================================================= -->
   <main id="main-content" class="main-content">
 
@@ -169,7 +129,7 @@
           </div>
 
           <figure class="editorial-arch-photo reveal-card">
-            <img src="images/mehndi-hands.jpg" alt="Delicate bridal henna with white roses" loading="lazy" />
+            <img src="images/mehndi-hands.jpg" alt="Delicate bridal henna with white roses" loading="lazy" decoding="async" />
           </figure>
         </div>
       </div>
@@ -245,10 +205,10 @@
       <div class="container">
         <div class="gallery-grid">
           <figure class="gallery-card">
-            <img src="images/nikah-rings.jpg" alt="Gold wedding bands on ivory silk with jasmine" loading="lazy" />
+            <img src="images/nikah-rings.jpg" alt="Gold wedding bands on ivory silk with jasmine" loading="lazy" decoding="async" />
           </figure>
           <figure class="gallery-card">
-            <img src="images/venue-decor.jpg" alt="Modern Islamic floral arch ceremony setup" loading="lazy" />
+            <img src="images/venue-decor.jpg" alt="Modern Islamic floral arch ceremony setup" loading="lazy" decoding="async" />
           </figure>
         </div>
       </div>
@@ -294,7 +254,7 @@
           <!-- Venue Card -->
           <div class="info-card location-card">
             <div class="location-photo">
-              <img src="images/venue-decor.jpg" alt="CM Auditorium Vettilapara ceremony decor" loading="lazy" />
+              <img src="images/venue-decor.jpg" alt="CM Auditorium Vettilapara ceremony decor" loading="lazy" decoding="async" />
             </div>
             <div class="location-badge">Venue</div>
             <h3>CM Auditorium</h3>

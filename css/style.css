@@ -1,13 +1,13 @@
 /* ==========================================================================
-   MODERN EDITORIAL ISLAMIC WEDDING INVITATION — STYLESHEET
+   MODERN EDITORIAL ISLAMIC WEDDING INVITATION â€” STYLESHEET
    Groom: Yasil | Bride: Dilsha
    ========================================================================== */
 
 :root {
   --bg-ivory: #fbfaf7;
   --bg-cream: #f4efe6;
-  --surface: rgba(255, 255, 255, 0.78);
-  --surface-strong: rgba(255, 255, 255, 0.92);
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-strong: rgba(255, 255, 255, 0.97);
 
   --emerald: #143d2d;
   --emerald-light: #245e47;
@@ -51,10 +51,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body.locked {
-  overflow: hidden;
-}
-
 /* Ultra-fine Islamic 8-Point Star Lattice Watermark */
 .bg-pattern {
   position: fixed;
@@ -78,8 +74,7 @@ body.locked {
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
 .orb-1 {
@@ -131,8 +126,6 @@ body.locked {
   padding: 0.55rem 0.65rem 0.55rem 1.25rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-hairline);
   box-shadow: 0 12px 32px rgba(20, 61, 45, 0.08);
   opacity: 0;
@@ -220,8 +213,6 @@ body.locked {
   border-radius: 999px;
   border: 1px solid var(--border-hairline);
   background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 12px 32px rgba(20, 61, 45, 0.1);
   color: var(--emerald);
   font-family: var(--font-sans);
@@ -273,205 +264,6 @@ body.locked {
 }
 
 /* ==========================================================================
-   1. INTERACTIVE WEDDING CARD ENVELOPE GATE
-   ========================================================================== */
-.card-gate {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  background: transparent;
-}
-
-.gate-backdrop {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 40%, rgba(176, 136, 64, 0.14), transparent 65%),
-    radial-gradient(circle at 50% 35%, #ffffff 0%, #f5efe4 100%);
-  pointer-events: none;
-}
-
-.envelope-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.75rem;
-  perspective: 1200px;
-}
-
-.envelope-wrapper {
-  position: relative;
-  width: min(390px, 88vw);
-  height: 275px;
-}
-
-.envelope-back {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(145deg, #f6efe2, #eae0cd);
-  border-radius: 20px;
-  border: 1px solid rgba(176, 136, 64, 0.32);
-  box-shadow: var(--shadow-card);
-}
-
-.envelope-letter {
-  position: absolute;
-  left: 5%;
-  right: 5%;
-  bottom: 12px;
-  height: 240px;
-  background: rgba(255, 255, 255, 0.96);
-  border-radius: 14px;
-  padding: 0.9rem;
-  box-shadow: 0 10px 28px rgba(20, 61, 45, 0.09);
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  text-align: center;
-}
-
-.letter-border {
-  width: 100%;
-  height: 100%;
-  border: 1px solid rgba(176, 136, 64, 0.35);
-  border-radius: 10px;
-  padding: 1.2rem 1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.arabic-bismillah-sm {
-  font-family: var(--font-arabic);
-  font-size: 1.2rem;
-  color: var(--emerald);
-}
-
-.letter-eyebrow {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.24em;
-  color: var(--gold);
-  font-weight: 600;
-}
-
-.letter-names {
-  font-family: var(--font-serif);
-  font-size: 1.65rem;
-  font-weight: 600;
-  color: var(--emerald);
-  line-height: 1.2;
-}
-
-.letter-names span {
-  color: var(--gold);
-  font-style: italic;
-}
-
-.letter-date {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.envelope-pocket {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: 20px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.pocket-arch {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(251, 247, 239, 0.98) 0%, #efe4d1 100%);
-  clip-path: polygon(0 28%, 50% 62%, 100% 28%, 100% 100%, 0 100%);
-  border-top: 1px solid rgba(176, 136, 64, 0.28);
-}
-
-.envelope-flap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 58%;
-  z-index: 4;
-  transform-origin: top center;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.flap-inner {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(180deg, #faf5eb 0%, #ebe0cb 100%);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.05));
-}
-
-.wax-seal-btn {
-  position: absolute;
-  left: 50%;
-  top: 53%;
-  transform: translate(-50%, -50%);
-  z-index: 5;
-  width: 98px;
-  height: 98px;
-  border-radius: 50%;
-  border: 1.5px solid #ead4a5;
-  background: radial-gradient(circle at 30% 30%, #dcb970, #a37b32);
-  color: #fffdf8;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.1rem;
-  cursor: pointer;
-  box-shadow: 0 14px 32px rgba(163, 123, 50, 0.36), inset 0 2px 6px rgba(255, 255, 255, 0.45);
-  transition: transform 0.3s ease;
-}
-
-.wax-seal-btn:hover {
-  transform: translate(-50%, -50%) scale(1.06);
-}
-
-.seal-ring {
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.55);
-}
-
-.seal-arabic {
-  font-family: var(--font-arabic);
-  font-size: 1.15rem;
-  line-height: 1.1;
-}
-
-.seal-text {
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-weight: 600;
-}
-
-.gate-hint {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
-  text-align: center;
-}
-
-/* ==========================================================================
    2. MODERN EDITORIAL HERO SECTION
    ========================================================================== */
 .hero {
@@ -489,8 +281,6 @@ body.locked {
   margin-inline: auto;
   padding: clamp(3.2rem, 6vw, 4.8rem) clamp(1.5rem, 5vw, 3.8rem) 3rem;
   background: var(--surface);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--border-hairline);
   border-radius: 390px 390px 32px 32px;
   box-shadow: var(--shadow-soft), inset 0 1px 0 var(--border-glass);
@@ -699,8 +489,6 @@ body.locked {
 
 .blessing-card {
   background: var(--surface);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
   border: 1px solid var(--border-hairline);
   border-radius: 32px;
   padding: clamp(2.2rem, 4.5vw, 3.6rem);
@@ -852,8 +640,6 @@ body.locked {
 
 .timeline-card {
   background: var(--surface);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-hairline);
   border-radius: 24px;
   padding: 2rem 2.2rem;
@@ -1017,8 +803,6 @@ body.locked {
 
 .countdown-box {
   background: var(--surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-hairline);
   border-radius: 20px;
   padding: 1.2rem 0.5rem;
@@ -1102,8 +886,6 @@ body.locked {
 
 .info-card {
   background: var(--surface);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-hairline);
   border-radius: 28px;
   padding: 2.3rem;
@@ -1230,8 +1012,6 @@ body.locked {
 
 .rsvp-form {
   background: var(--surface);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-hairline);
   border-radius: 28px;
   padding: clamp(1.8rem, 4vw, 2.5rem);
@@ -1440,21 +1220,5 @@ body.locked {
     left: 0.9rem;
     padding: 0.55rem 0.9rem;
     font-size: 0.72rem;
-  }
-}
-
-@media (max-width: 400px) {
-  .envelope-wrapper {
-    width: min(330px, 88vw);
-    height: 235px;
-  }
-
-  .envelope-letter {
-    height: 205px;
-  }
-
-  .wax-seal-btn {
-    width: 84px;
-    height: 84px;
   }
 }

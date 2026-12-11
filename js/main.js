@@ -1,302 +1,114 @@
 /* ==========================================================================
-   GSAP ANIMATIONS, COUNTDOWN & INTERACTIVE WEDDING CARD
+   OPTIMIZED GSAP ANIMATIONS, COUNTDOWN & RSVP
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
   gsap.registerPlugin(ScrollTrigger);
 
-  const cardGate = document.getElementById("card-gate");
-  const openBtn = document.getElementById("open-invite-btn");
   const weddingCard3d = document.getElementById("wedding-card-3d");
-  const topNav = document.getElementById("top-nav");
 
-  // Subtle ambient orb drift
-  gsap.to(".orb-1", {
-    x: -35,
-    y: 25,
-    duration: 9,
-    repeat: -1,
-    yoyo: true,
-    ease: "sine.inOut",
-  });
-  gsap.to(".orb-2", {
-    x: 30,
-    y: -30,
-    duration: 11,
-    repeat: -1,
-    yoyo: true,
-    ease: "sine.inOut",
-  });
-
-  // Subtle idle float on the closed envelope
-  const idleTween = gsap.to(".envelope-wrapper", {
-    y: -8,
-    duration: 2.2,
-    repeat: -1,
-    yoyo: true,
-    ease: "sine.inOut",
+  // =========================================================================
+  // 1. LIGHTWEIGHT HERO ENTRANCE
+  // =========================================================================
+  gsap.from(".hero-arch", {
+    y: 24,
+    opacity: 0,
+    duration: 0.75,
+    ease: "power2.out",
+    clearProps: "transform",
   });
 
   // =========================================================================
-  // 1. IMMERSIVE WEDDING CARD OPENING -> SEAMLESS HERO -> AUTO-SCROLL
+  // 2. SCROLLTRIGGER ANIMATIONS (once: true + clearProps for mobile 60fps)
   // =========================================================================
-  // Pre-set hero arch slightly scaled down behind the gate for a seamless morph
-  gsap.set(".hero-arch", { scale: 0.9, opacity: 0.4 });
-
-  function openInvitation() {
-    idleTween.kill();
-    openBtn.disabled = true;
-    cardGate.style.pointerEvents = "none";
-
-    // Start Satranga from 47s with smooth fade-in on user gesture
-    if (window.WeddingAudio) {
-      window.WeddingAudio.start();
-    }
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        cardGate.style.display = "none";
-        document.body.classList.remove("locked");
-        if (topNav) topNav.classList.add("visible");
-        startAutoScroll();
-      },
-    });
-
-    // 1. Wax seal & hint dissolve
-    tl.to(".wax-seal-btn", {
-      scale: 0.75,
-      opacity: 0,
-      duration: 0.32,
-      ease: "back.in(1.5)",
-    })
-      .to(
-        ".gate-hint",
-        {
-          opacity: 0,
-          duration: 0.25,
-        },
-        "<"
-      )
-      // 2. Envelope flap opens smoothly
-      .to(".envelope-flap", {
-        rotateX: 180,
-        duration: 0.7,
-        ease: "power2.inOut",
-      })
-      .set(".envelope-flap", { zIndex: 1 })
-      // 3. Card slides all the way out of the envelope
-      .to(
-        ".envelope-letter",
-        {
-          y: -155,
-          scale: 1.08,
-          duration: 0.85,
-          ease: "power3.out",
-        },
-        "-=0.2"
-      )
-      // 4. Envelope & backdrop glide away while the card expands seamlessly into the Hero
-      .to(
-        [".envelope-back", ".envelope-pocket", ".envelope-flap"],
-        {
-          y: 160,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power2.inOut",
-        },
-        "-=0.15"
-      )
-      .to(
-        ".gate-backdrop",
-        {
-          opacity: 0,
-          duration: 0.85,
-          ease: "power2.inOut",
-        },
-        "<"
-      )
-      .to(
-        ".envelope-letter",
-        {
-          y: -20,
-          scale: 1.55,
-          opacity: 0,
-          duration: 0.85,
-          ease: "power2.inOut",
-        },
-        "<"
-      )
-      .to(
-        ".hero-arch",
-        {
-          scale: 1,
-          opacity: 1,
-          duration: 0.9,
-          ease: "power3.out",
-        },
-        "<0.1"
-      );
-  }
-
-  if (openBtn) {
-    openBtn.addEventListener("click", openInvitation);
-  }
-
-  // =========================================================================
-  // 1B. GENTLE CINEMATIC AUTO-SCROLL AFTER CARD OPENS
-  // =========================================================================
-  let autoScrollRaf = null;
-  let autoScrollTimeout = null;
-  let autoScrollActive = false;
-
-  function stopAutoScroll() {
-    autoScrollActive = false;
-    if (autoScrollTimeout) {
-      clearTimeout(autoScrollTimeout);
-      autoScrollTimeout = null;
-    }
-    if (autoScrollRaf) {
-      cancelAnimationFrame(autoScrollRaf);
-      autoScrollRaf = null;
-    }
-  }
-
-  function startAutoScroll() {
-    // Brief natural breath on the settled hero, then glide down smoothly
-    autoScrollTimeout = setTimeout(() => {
-      autoScrollActive = true;
-      let lastTime = performance.now();
-      let currentY = window.scrollY;
-      const speedPxPerSec = 120;
-
-      function step(now) {
-        if (!autoScrollActive) return;
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        if (currentY >= maxScroll - 2) {
-          stopAutoScroll();
-          return;
-        }
-
-        currentY = Math.min(maxScroll, currentY + speedPxPerSec * dt);
-        window.scrollTo({ top: currentY, behavior: "instant" });
-        autoScrollRaf = requestAnimationFrame(step);
-      }
-
-      autoScrollRaf = requestAnimationFrame(step);
-    }, 900);
-  }
-
-  // Stop auto-scroll immediately if the user scrolls, touches, or clicks nav
-  ["wheel", "touchstart", "keydown", "mousedown"].forEach((evt) => {
-    window.addEventListener(evt, stopAutoScroll, { passive: true });
-  });
-  if (topNav) {
-    topNav.addEventListener("click", stopAutoScroll);
-  }
-
-  // =========================================================================
-  // 3. SCROLLTRIGGER ANIMATIONS
-  // =========================================================================
-  // Blessing Card & Arch Photo Reveal
   gsap.from([".blessing-card", ".editorial-arch-photo"], {
     scrollTrigger: {
       trigger: ".blessing-split",
-      start: "top 82%",
+      start: "top 85%",
       once: true,
     },
-    y: 40,
+    y: 28,
     opacity: 0,
-    stagger: 0.16,
-    duration: 0.85,
-    ease: "power3.out",
+    stagger: 0.12,
+    duration: 0.7,
+    ease: "power2.out",
+    clearProps: "transform",
   });
 
-  // 3D Wedding Card Entrance + Shimmer
   gsap.from(weddingCard3d, {
     scrollTrigger: {
       trigger: weddingCard3d,
-      start: "top 82%",
+      start: "top 85%",
       once: true,
     },
-    y: 50,
-    rotateX: 12,
+    y: 30,
     opacity: 0,
-    duration: 1,
-    ease: "power3.out",
+    duration: 0.75,
+    ease: "power2.out",
+    clearProps: "transform",
   });
 
-  gsap.to(".card-shimmer", {
-    x: "220%",
-    duration: 2.2,
-    repeat: -1,
-    repeatDelay: 3.5,
-    ease: "power1.inOut",
-  });
-
-  // Countdown Boxes Stagger
   gsap.from(".countdown-box", {
     scrollTrigger: {
       trigger: ".countdown-wrapper",
-      start: "top 86%",
+      start: "top 88%",
       once: true,
     },
-    y: 25,
+    y: 20,
     opacity: 0,
-    stagger: 0.1,
-    duration: 0.65,
+    stagger: 0.08,
+    duration: 0.55,
     ease: "power2.out",
+    clearProps: "transform",
   });
 
-  // Gallery Cards Stagger
   gsap.from(".gallery-card", {
     scrollTrigger: {
       trigger: ".gallery-grid",
-      start: "top 84%",
+      start: "top 86%",
       once: true,
     },
-    y: 35,
+    y: 24,
     opacity: 0,
-    stagger: 0.14,
-    duration: 0.8,
+    stagger: 0.12,
+    duration: 0.65,
     ease: "power2.out",
+    clearProps: "transform",
   });
 
-  // Venue & Schedule Cards
   gsap.from(".info-card", {
     scrollTrigger: {
       trigger: ".venue-grid",
-      start: "top 82%",
+      start: "top 85%",
       once: true,
     },
-    y: 35,
+    y: 24,
     opacity: 0,
-    stagger: 0.16,
-    duration: 0.8,
+    stagger: 0.12,
+    duration: 0.65,
     ease: "power2.out",
+    clearProps: "transform",
   });
 
-  // RSVP Form
   gsap.from(".rsvp-form", {
     scrollTrigger: {
       trigger: ".rsvp-container",
-      start: "top 82%",
+      start: "top 85%",
       once: true,
     },
-    y: 35,
+    y: 24,
     opacity: 0,
-    duration: 0.8,
+    duration: 0.65,
     ease: "power2.out",
+    clearProps: "transform",
   });
 
-  // Interactive 3D Mouse Tilt on Wedding Card
-  if (weddingCard3d) {
+  // Desktop-only 3D tilt (skipped on touch phones for zero scroll lag)
+  if (weddingCard3d && window.matchMedia("(pointer: fine)").matches) {
     weddingCard3d.addEventListener("mousemove", (e) => {
       const rect = weddingCard3d.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      weddingCard3d.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+      weddingCard3d.style.transform = `perspective(900px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg)`;
     });
 
     weddingCard3d.addEventListener("mouseleave", () => {
@@ -305,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =========================================================================
-  // 4. LIVE COUNTDOWN (Monday, 21st December 2026 at 10:00 AM IST)
+  // 3. LIVE COUNTDOWN (Monday, 21st December 2026 at 10:00 AM IST)
   // =========================================================================
   const weddingDate = new Date("2026-12-21T10:00:00+05:30").getTime();
   const cdDays = document.getElementById("cd-days");
@@ -332,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(updateCountdown, 1000);
 
   // =========================================================================
-  // 5. RSVP SUBMISSION
+  // 4. RSVP SUBMISSION
   // =========================================================================
   const rsvpForm = document.getElementById("rsvp-form");
   const rsvpFeedback = document.getElementById("rsvp-feedback");
